@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A calm, multilingual text-to-speech workspace.">
+    <title>Soundify | Text to Speech</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Soundify home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span>Soundify</span>
+        </a>
+        <div class="topbar-meta">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="serviceStatus">Local engine ready</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="intro reveal">
+          <p class="eyebrow">A quieter way to be heard</p>
+          <h1>Let your words<br><em>hit different.</em></h1>
+          <p class="intro-copy">Write it. Shape it. Hear it. Soundify transforms your words into voices that feel alive.</p>
+        </section>
+
+        <section class="workspace" aria-label="Text to speech workspace">
+          <div class="writing-panel reveal reveal-delay-1">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-kicker">01 / Compose</p>
+                <h2>Your script</h2>
+              </div>
+              <button class="text-button" id="sampleButton" type="button">Try a sample <span aria-hidden="true">↗</span></button>
+            </div>
+            <label class="sr-only" for="textInput">Text to convert to speech</label>
+            <textarea id="textInput" maxlength="2000" placeholder="Start writing here..." spellcheck="true"></textarea>
+            <div class="input-footer">
+              <span id="emptyHint">Your words will appear as audio.</span>
+              <span id="characterCount">0 / 2,000</span>
+            </div>
+          </div>
+
+          <aside class="control-panel reveal reveal-delay-2" aria-label="Speech settings">
+            <div class="panel-heading compact-heading">
+              <div>
+                <p class="panel-kicker">02 / Tune</p>
+                <h2>Voice settings</h2>
+              </div>
+              <button class="icon-button" id="resetButton" type="button" title="Reset settings" aria-label="Reset settings">↺</button>
+            </div>
+
+            <div class="field-group">
+              <label for="languageSelect">Language <span class="field-value" id="languageBadge">English</span></label>
+              <select id="languageSelect">
+                <option value="English">English</option>
+                <option value="Hindi">Hindi</option>
+                <option value="Kannada">Kannada</option>
+                <option value="Malayalam">Malayalam</option>
+                <option value="Tamil">Tamil</option>
+                <option value="Telugu">Telugu</option>
+              </select>
+              <p class="field-note" id="languageNote">Works offline with your local voice.</p>
+            </div>
+
+            <div class="field-group slider-group">
+              <label for="rateInput">Speaking pace <span class="field-value"><span id="rateValue">150</span> wpm</span></label>
+              <input id="rateInput" type="range" min="80" max="300" value="150">
+              <div class="range-labels"><span>Measured</span><span>Expressive</span></div>
+            </div>
+
+            <div class="field-group slider-group">
+              <label for="volumeInput">Volume <span class="field-value"><span id="volumeValue">100</span>%</span></label>
+              <input id="volumeInput" type="range" min="0" max="1" value="1" step="0.1">
+              <div class="range-labels"><span>Quiet</span><span>Full</span></div>
+            </div>
+
+            <div class="online-note" id="onlineNote" hidden>
+              <span class="note-icon" aria-hidden="true">⌁</span>
+              <p>Hindi, Kannada, Malayalam, Tamil, and Telugu use online translation and speech. An internet connection is required.</p>
+            </div>
+
+            <button class="primary-button" id="generateButton" type="button">
+              <span id="generateLabel">Generate speech</span>
+              <span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+          </aside>
+        </section>
+
+        <section class="result-panel reveal" id="resultPanel" aria-live="polite" hidden>
+          <div class="result-topline">
+            <div>
+              <p class="panel-kicker">03 / Listen</p>
+              <h2>Your audio is ready</h2>
+            </div>
+            <span class="ready-label"><span class="status-dot"></span> Ready to play</span>
+          </div>
+          <div class="translated-copy" id="translatedCopy" hidden>
+            <span>Translated text</span>
+            <p id="translatedText"></p>
+          </div>
+          <div class="audio-row">
+            <button class="play-button" id="playButton" type="button" aria-label="Play audio">▶</button>
+            <div class="audio-track-wrap">
+              <audio id="audioPlayer" controls></audio>
+            </div>
+            <a class="download-button" id="downloadButton" href="#" download aria-label="Download audio">↓</a>
+          </div>
+        </section>
+
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      </main>
+
+      <footer class="footer">
+        <span>SOUNDIFY / TEXT TO SPEECH</span>
+        <span>Private by default · Audio is temporary</span>
+      </footer>
+    </div>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>

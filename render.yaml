@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: soundify
+    runtime: python
+    buildCommand: pip install -r requirements-web.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT backend.app:app
+    healthCheckPath: /api/health
+    plan: free
