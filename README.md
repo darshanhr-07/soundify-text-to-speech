@@ -120,50 +120,173 @@ Feel free to wrap another text-to-speech engine for use with ``pyttsx3``.
 * GitHub (https://github.com/nateshmbhat/pyttsx3)
 * Full Documentation (https://pyttsx3.readthedocs.org)
 
-## Browser application
+## Soundify browser website
 
-This project also includes a Flask-powered browser workspace. It keeps the core
-`pyttsx3` package unchanged and exposes the same language, rate, and volume
-controls through a responsive HTML, CSS, and JavaScript interface.
+Soundify is the browser version of this project. It keeps the core `pyttsx3`
+library and adds a Flask backend plus a responsive HTML, CSS, and JavaScript
+website.
 
-Install the web and multilingual extras inside the project virtual environment:
+### What was built
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -e ".[web]"
+- Sky-blue responsive website for phones, tablets, laptops, and desktops.
+- Soundify branding, custom fonts, glow effects, and a subtle speaking-themed
+	background animation.
+- Text area with sample text, clear character count, and a 2,000-character
+	limit.
+- Language selection for English, Hindi, Kannada, Malayalam, Tamil, and Telugu.
+- Speaking pace from 80 to 300 wpm.
+- Volume control from 0% to 100%.
+- Temporary audio playback and download.
+- Translation preview for non-English languages.
+- Clear loading, success, warning, and error messages.
+- Accessible labels, keyboard focus states, and reduced-motion support.
+
+### How the parts work
+
+```text
+Browser website
+	HTML + CSS + JavaScript
+				|
+				| fetch() JSON request
+				v
+Flask backend
+	backend/app.py
+				|
+				v
+Speech service
+	backend/speech_service.py
+				|
+				+-- English: local pyttsx3, then online gTTS fallback
+				+-- Other languages: deep-translator, then gTTS
+				+-- Temporary audio file returned to the browser
 ```
 
-Start the application from the project root:
+### Frontend
+
+The frontend is in `frontend/`:
+
+- `index.html` contains the website structure and accessible controls.
+- `style.css` contains the sky-blue theme, responsive layout, fonts, glow,
+	and background animation.
+- `app.js` sends requests to Flask, updates the sliders, plays audio, shows
+	translated text, and removes old browser audio URLs.
+
+The frontend does not generate speech by itself. It sends the text and settings
+to the backend and plays the audio returned by the backend.
+
+### Backend
+
+The backend is in `backend/`:
+
+- `app.py` serves the website and provides the API routes.
+- `speech_service.py` validates input and owns translation and speech logic.
+- The backend accepts only the six supported languages and validates text, rate,
+	and volume values.
+- Audio files use unique temporary names and are removed after the response.
+- User text is not saved permanently.
+
+API routes:
+
+```text
+GET  /              Website
+GET  /api/health    Service health check
+POST /api/synthesize Generate audio
+POST /api/translate  Preview translated text
+```
+
+### Language and internet behavior
+
+English first tries the local `pyttsx3` engine. If the local environment cannot
+export a usable audio file, the backend uses online `gTTS` fallback audio.
+Hindi, Kannada, Malayalam, Tamil, and Telugu use `deep-translator` and `gTTS`.
+Therefore, the multilingual website requires an internet connection.
+
+The web playback rate is applied consistently to all six languages. The default
+is 150 wpm, and the user can adjust it between 80 and 300 wpm. Volume is
+applied from 0% to 100% in the browser and is also sent to the backend.
+
+## Run Soundify locally
+
+From the project root on Windows:
 
 ```powershell
+cd "C:\Users\BMSIT\Downloads\text-to-speech\pyttsx3-master"
+.\.venv\Scripts\python.exe -m pip install -r requirements-web.txt
 .\.venv\Scripts\python.exe backend\app.py
 ```
 
-Open http://127.0.0.1:5000 in a browser. English first attempts local
-`pyttsx3` file generation. On Windows configurations where local file export
-is unavailable, the web app uses online English fallback audio. Hindi and
-Kannada currently use `deep-translator` and `gTTS`, so they require an internet
-connection. Generated audio is temporary and is removed after the response.
+Open http://127.0.0.1:5000 in a browser.
 
-Run the test suite with:
+Run tests with:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-## Free deployment with Render
+## Upload to GitHub
 
-The repository includes `requirements-web.txt` and `render.yaml` for deploying
-the browser application as a Render web service. Push the project to GitHub,
-then create a Render Web Service from that repository. Render can use the
-following commands if it does not detect `render.yaml` automatically:
+Do not upload `.venv/`, cache folders, or generated audio. They are already
+covered by `.gitignore`.
+
+```powershell
+git init
+git add .
+git commit -m "Prepare Soundify for deployment"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/soundify-text-to-speech.git
+git push -u origin main
+```
+
+Replace `YOUR_USERNAME` with your GitHub username. GitHub may ask you to verify
+your email before accepting the push.
+
+## Deploy on Render for free
+
+The repository includes `render.yaml`, so Render can configure the service
+automatically from GitHub.
+
+1. Push this project to GitHub.
+2. Sign in at https://render.com with GitHub.
+3. Choose **New > Blueprint**.
+4. Select the Soundify repository.
+5. Confirm the free web service and deploy it.
+
+If Render asks for manual settings, use:
 
 ```text
 Build command: pip install -r requirements-web.txt
 Start command: gunicorn --bind 0.0.0.0:$PORT backend.app:app
+Health check: /api/health
 ```
 
-The deployed service exposes `/` for the website and `/api/health` for a health
-check. Cloud Linux servers do not have Windows SAPI voices, so English uses the
-online `gTTS` fallback when local `pyttsx3` export is unavailable. Hindi,
-Kannada, Malayalam, Tamil, and Telugu already require internet access for
-translation and speech generation.
+Render provides a public URL such as:
+
+```text
+https://soundify-example.onrender.com
+```
+
+Anyone can open that URL from a phone or computer. Free services may sleep
+after inactivity, so the first request can take a little longer.
+
+## Run with Docker
+
+The project includes `Dockerfile` and `.dockerignore`.
+
+Build the image:
+
+```powershell
+docker build -t soundify .
+```
+
+Run the container:
+
+```powershell
+docker run --rm -p 5000:10000 -e PORT=10000 soundify
+```
+
+Open http://127.0.0.1:5000 in a browser. Docker runs the Flask application with
+Gunicorn and serves the same frontend and API. Hindi, Kannada, Malayalam,
+Tamil, Telugu, and the English online fallback require internet access.
+
+For a Docker host, use its public port and keep the container bound to
+`0.0.0.0`. Never enable Flask debug mode in a public deployment.
